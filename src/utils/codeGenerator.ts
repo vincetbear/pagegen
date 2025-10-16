@@ -15,6 +15,9 @@
 
 import type { ComponentData } from '@/types'
 
+// 用於為表單元件生成唯一 ID 的計數器
+let formElementCounter = 0
+
 /**
  * 主要代碼生成函數
  * 根據指定格式將元件樹轉換為對應的代碼字符串
@@ -50,6 +53,9 @@ export function generateCode(
  * @returns HTML 代碼字符串
  */
 function generateHTML(components: ComponentData[], forPreview = false): string {
+  // 重置表單元件計數器
+  formElementCounter = 0
+  
   const htmlContent = components.map(component => generateHTMLComponent(component, forPreview)).join('\n')
   
   if (forPreview) {
@@ -240,9 +246,32 @@ function generateHTML(components: ComponentData[], forPreview = false): string {
     ${htmlContent}
   </div>
   <script>
-    const { createApp } = Vue
+    const { createApp, ref } = Vue
     const app = createApp({
+      setup() {
+        // 為所有表單元件創建響應式數據
+        const formData = ref({})
+        
+        return {
+          formData
+        }
+      },
       mounted() {
+        console.log('Vue app mounted in preview mode')
+        console.log('Element Plus components:', this.$el.querySelectorAll('[class*="el-"]').length)
+        
+        // 為所有表單元件添加 v-model 綁定
+        this.$nextTick(() => {
+          const formInputs = this.$el.querySelectorAll('.el-input, .el-input-number, .el-select, .el-date-picker, .el-time-picker')
+          formInputs.forEach((input, index) => {
+            // 為每個表單元件初始化數據
+            const key = 'field_' + index
+            if (!(key in this.formData)) {
+              this.formData[key] = ''
+            }
+          })
+        })
+        
         // 強制應用樣式到所有相關元素
         this.$nextTick(() => {
           setTimeout(() => {
@@ -278,7 +307,7 @@ function generateHTML(components: ComponentData[], forPreview = false): string {
                     Array.from(child.classList).some(cls => cls.startsWith('el-'))) {
                   child.style.margin = '2px'
                   child.style.maxWidth = 'calc(100% - 80px)'
-                  child.style.width = 'auto'
+                  // 不要設置 width,讓 Element Plus 自己控制
                   child.style.minWidth = '100px'
                   child.style.flexGrow = '1'
                 }
@@ -675,6 +704,9 @@ function generateHTMLAttributes(component: ComponentData): string {
     const formElements = ['el-input', 'el-input-number', 'el-select', 'el-switch', 'el-date-picker', 'el-time-picker', 'el-slider', 'el-rate', 'el-color-picker']
     if (formElements.includes(component.type)) {
       attrs.push(`class="form-element"`)
+      // 為表單元件添加 v-model 綁定
+      const fieldId = formElementCounter++
+      attrs.push('v-model="formData.field_' + fieldId + '"')
     }
     
     component.properties.forEach(prop => {

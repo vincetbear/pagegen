@@ -402,6 +402,7 @@ function handleHtmlApply(html: string) {
 .canvas-workspace {
   flex: 1;
   padding: 20px;
+  padding-top: 50px; /* 增加頂部 padding 以容納第一個元件的控制工具列 */
   overflow: auto;
   display: flex;
   justify-content: flex-start; /* 改為左對齊，讓畫布能充分利用寬度 */
@@ -414,6 +415,7 @@ function handleHtmlApply(html: string) {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   position: relative;
   transition: all 0.3s ease;
+  padding: 40px 20px 20px 20px; /* 增加頂部內邊距以容納第一個元件的控制工具列 */
 }
 
 .canvas-desktop {

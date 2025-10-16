@@ -196,14 +196,15 @@
         <div 
           :class="[
             'drop-zone',
-            isBootstrapGridComponent ? 'bootstrap-empty-container' : 'empty-container'
+            isBootstrapGridComponent ? 'bootstrap-empty-container' : 'empty-container',
+            { 'empty-column': isBootstrapColumnComponent }
           ]"
           @drop="(e) => onDropChild(e, component.id)"
           @dragover.prevent="(e) => onDragOverChild(e, component.id)"
           @dragleave="onDragLeave"
         >
           <div class="drop-placeholder">
-            拖拉組件到這裡
+            {{ isBootstrapColumnComponent ? '拖拉組件到列中' : '拖拉組件到這裡' }}
           </div>
         </div>
       </template>
@@ -622,11 +623,20 @@ function getComponentStyles() {
       styles.flexWrap = 'wrap'
       styles.marginLeft = '-0.75rem'
       styles.marginRight = '-0.75rem'
-    } else if (props.component.type.startsWith('col-')) {
+    } else if (props.component.type === 'col' || props.component.type.startsWith('col-')) {
       // Column 組件的樣式由包裝容器處理，這裡只設定基本樣式
       styles.position = 'relative'
       styles.width = '100%'
       styles.minHeight = '40px'
+      
+      // 如果列是空的，添加視覺提示
+      if (!props.component.children || props.component.children.length === 0) {
+        styles.border = '2px dashed #28a745'
+        styles.backgroundColor = 'rgba(40, 167, 69, 0.05)'
+        styles.display = 'flex'
+        styles.alignItems = 'center'
+        styles.justifyContent = 'center'
+      }
     }
     
     // 在編輯模式下保留視覺化樣式（border, padding）幫助識別組件邊界
@@ -828,14 +838,21 @@ function getTableColumns() {
   margin-left: -0.75rem !important;
 }
 
-:deep([class*="col-"]) {
+/* 只為自動寬度的 col 設置 flex-grow */
+:deep(.col) {
   position: relative !important;
-  width: 100% !important;
-  padding-right: 0.75rem !important;
-  padding-left: 0.75rem !important;
   flex-basis: 0 !important;
   flex-grow: 1 !important;
   max-width: 100% !important;
+  padding-right: 0.75rem !important;
+  padding-left: 0.75rem !important;
+}
+
+/* 固定寬度的列不應該被覆蓋 */
+:deep([class*="col-"]) {
+  position: relative !important;
+  padding-right: 0.75rem !important;
+  padding-left: 0.75rem !important;
 }
 
 /* 具體的列寬設定 */
@@ -944,8 +961,11 @@ function getTableColumns() {
 /* 確保 Bootstrap column 容器正確繼承 flexbox 屬性 */
 .bootstrap-child-container {
   position: relative;
-  width: 100%;
-  min-height: 40px;
+  min-height: unset;  /* 統一使用 unset */
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  /* 不設置 display 和 width，讓內聯樣式控制 */
 }
 
 .drop-zone {
@@ -998,15 +1018,6 @@ function getTableColumns() {
   background-color: #fafafa;
 }
 
-/* Bootstrap Grid 專用容器樣式 - 讓容器繼承內部 Column 的 flex 屬性 */
-.bootstrap-child-container {
-  min-height: unset;
-  padding: 0;
-  margin: 0;
-  display: block;
-  line-height: 1.5;
-}
-
 /* Bootstrap Grid 容器的 inline-layout 支援 */
 .bootstrap-child-container.inline-layout {
   font-size: 0; /* 移除 inline-block 元素間的空白間隙 */
@@ -1044,6 +1055,18 @@ function getTableColumns() {
   background-color: rgba(64, 158, 255, 0.05);
   padding: 0;
   width: 100%;
+}
+
+/* 空的列組件特殊樣式 */
+.empty-column {
+  min-height: 60px;
+  border: 2px dashed #28a745 !important;
+  background-color: rgba(40, 167, 69, 0.08) !important;
+}
+
+.empty-column .drop-placeholder {
+  color: #28a745;
+  font-weight: 500;
 }
 
 /* Bootstrap 隱藏拖拽區域 - 不佔用佈局空間但能接收拖拽 */

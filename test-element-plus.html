@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>測試 Element Plus 輸入</title>
+  <link href="https://unpkg.com/element-plus/dist/index.css" rel="stylesheet">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+</head>
+<body>
+  <div id="app">
+    <h3>測試 1: 直接寫在 HTML 中的 el-input (不會工作)</h3>
+    <el-input placeholder="這個不會工作" style="width: 200px;"></el-input>
+    
+    <h3>測試 2: 使用 Vue template 的 el-input (會工作)</h3>
+    <el-input v-model="testValue" placeholder="這個會工作" style="width: 200px;"></el-input>
+    <p>輸入值: {{ testValue }}</p>
+  </div>
+  
+  <script>
+    const { createApp, ref } = Vue
+    const app = createApp({
+      setup() {
+        const testValue = ref('')
+        return { testValue }
+      }
+    })
+    app.use(ElementPlus)
+    app.mount('#app')
+  </script>
+</body>
+</html>

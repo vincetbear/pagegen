@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>調試預覽</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/element-plus/dist/index.css" rel="stylesheet">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
+  <style>
+    body { margin: 0; padding: 20px; background: #f5f7fa; }
+    .preview-container { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    
+    /* 智慧表單容器 */
+    .has-inline-form-components {
+      font-size: 0;
+      line-height: 1.5;
+      background: lightyellow; /* 調試用 */
+    }
+    
+    .has-inline-form-components > * {
+      font-size: 14px;
+    }
+    
+    /* 直接子選擇器 - 最強規則 */
+    .has-inline-form-components > .field-label,
+    .has-inline-form-components > span.field-label {
+      display: inline-block !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      font-size: 14px !important;
+      background: lightblue; /* 調試用 */
+    }
+    
+    .has-inline-form-components > .form-element,
+    .has-inline-form-components > el-input,
+    .has-inline-form-components > el-input-number,
+    .has-inline-form-components > el-select {
+      display: inline-block !important;
+      vertical-align: middle !important;
+      font-size: 14px !important;
+      background: lightgreen; /* 調試用 */
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="preview-container">
+    <h3>測試 1: 基本水平排列</h3>
+    <div class="has-inline-form-components" style="border: 2px solid red; padding: 10px;">
+      <span class="field-label">表單標籤</span>
+      <el-input class="form-element" placeholder="請輸入" style="width: 200px;"></el-input>
+    </div>
+    
+    <h3 style="margin-top: 20px;">測試 2: 檢查實際生成的結構</h3>
+    <div id="test-container"></div>
+  </div>
+  
+  <script>
+    const { createApp } = Vue
+    const app = createApp({
+      mounted() {
+        console.log('Vue app mounted')
+        // 檢查DOM結構
+        const container = document.querySelector('.has-inline-form-components')
+        if (container) {
+          console.log('Container found:', container)
+          console.log('Container children:', container.children)
+          Array.from(container.children).forEach((child, i) => {
+            console.log(`Child ${i}:`, child.tagName, window.getComputedStyle(child).display)
+          })
+        }
+      }
+    })
+    app.use(ElementPlus).mount('#app')
+  </script>
+</body>
+</html>
