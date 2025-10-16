@@ -92,6 +92,12 @@ function generateHTML(components: ComponentData[], forPreview = false): string {
       padding: 12px !important;
     }
     
+    /* 針對包含 inline 表單的列 - 減少 padding 以提供更多空間 */
+    .col.has-inline-form-components,
+    [class*="col-"].has-inline-form-components {
+      padding: 8px !important; /* 減少 padding 從 12px 到 8px */
+    }
+    
     /* 移除卡片的編輯樣式 */
     .card {
       margin: 10px 0 !important;
@@ -143,29 +149,147 @@ function generateHTML(components: ComponentData[], forPreview = false): string {
     
     /* 智慧表單容器：只在需要時應用 inline-block 間隙移除 */
     .has-inline-form-components {
-      font-size: 0;
-      line-height: 1.5;
+      font-size: 0 !important;
+      line-height: 1.5 !important;
     }
     
     .has-inline-form-components > * {
-      font-size: 14px;
+      font-size: 14px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
     }
     
-    /* 讓用戶的 display 設定優先，不強制覆蓋 */
-    .field-label, .form-element {
-      vertical-align: middle;
+    /* 針對 span 標籤（field-label）的特殊處理 */
+    .has-inline-form-components > span {
+      white-space: nowrap !important;
+    }
+    
+    /* 針對 Bootstrap Grid 容器的特殊處理 - 覆蓋 .col 的 display: block */
+    .col.has-inline-form-components,
+    .row.has-inline-form-components,
+    [class*="col-"].has-inline-form-components {
+      display: block !important; /* 容器本身保持 block */
+    }
+    
+    /* 但容器內的直接子元素必須是 inline-block */
+    .col.has-inline-form-components > *,
+    .row.has-inline-form-components > *,
+    [class*="col-"].has-inline-form-components > * {
+      font-size: 14px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
     }
     
 
   </style>
 </head>
 <body>
+  <style>
+    /* 關鍵 CSS - 放在 body 內以確保最高優先級 */
+    
+    /* 針對包含 inline 表單的列 - 減少 padding */
+    .col.has-inline-form-components,
+    div[class*="col-"].has-inline-form-components {
+      padding: 8px !important;
+    }
+    
+    .has-inline-form-components {
+      font-size: 0 !important;
+      line-height: 1.5 !important;
+    }
+    
+    .has-inline-form-components > *,
+    .has-inline-form-components > span,
+    .has-inline-form-components > div,
+    .has-inline-form-components > .el-input,
+    .has-inline-form-components > .el-select,
+    .has-inline-form-components > .el-input-number {
+      font-size: 14px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    
+    /* 讓表單標籤自動縮小 */
+    .has-inline-form-components > span.field-label {
+      min-width: 60px !important; /* 從 80px 減少到 60px */
+      margin-right: 8px !important; /* 從 10px 減少到 8px */
+      flex-shrink: 0; /* 防止標籤被壓縮 */
+    }
+    
+    /* 讓表單元件自適應寬度 */
+    .has-inline-form-components > .el-input,
+    .has-inline-form-components > .el-select,
+    .has-inline-form-components > .el-input-number,
+    .has-inline-form-components > [class*="el-"] {
+      margin: 2px !important;
+      max-width: calc(100% - 80px) !important; /* 預留標籤空間 */
+      width: auto !important; /* 允許自動寬度 */
+      min-width: 100px !important; /* 最小寬度 */
+      flex-grow: 1; /* 自動擴展 */
+    }
+    
+    .col.has-inline-form-components > *,
+    .row.has-inline-form-components > *,
+    div[class*="col-"].has-inline-form-components > * {
+      font-size: 14px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+  </style>
   <div id="app" class="preview-container">
     ${htmlContent}
   </div>
   <script>
     const { createApp } = Vue
-    createApp({}).use(ElementPlus).mount('#app')
+    const app = createApp({
+      mounted() {
+        // 強制應用樣式到所有相關元素
+        this.$nextTick(() => {
+          setTimeout(() => {
+            const containers = document.querySelectorAll('.has-inline-form-components')
+            containers.forEach(container => {
+              // 設置容器樣式
+              container.style.fontSize = '0'
+              container.style.lineHeight = '1.5'
+              
+              // 如果容器是 col,減少 padding
+              if (container.classList.contains('col') || 
+                  Array.from(container.classList).some(cls => cls.startsWith('col-'))) {
+                container.style.padding = '8px'
+              }
+              
+              // 設置所有直接子元素樣式
+              Array.from(container.children).forEach(child => {
+                child.style.fontSize = '14px'
+                child.style.display = 'inline-block'
+                child.style.verticalAlign = 'middle'
+                
+                // 處理 field-label
+                if (child.classList.contains('field-label')) {
+                  child.style.minWidth = '60px'
+                  child.style.marginRight = '8px'
+                  child.style.flexShrink = '0'
+                }
+                
+                // 處理表單元件 - 讓它們自適應寬度
+                if (child.classList.contains('el-input') ||
+                    child.classList.contains('el-select') ||
+                    child.classList.contains('el-input-number') ||
+                    Array.from(child.classList).some(cls => cls.startsWith('el-'))) {
+                  child.style.margin = '2px'
+                  child.style.maxWidth = 'calc(100% - 80px)'
+                  child.style.width = 'auto'
+                  child.style.minWidth = '100px'
+                  child.style.flexGrow = '1'
+                }
+              })
+            })
+          }, 100)
+        })
+      }
+    })
+    app.use(ElementPlus)
+    app.mount('#app')
   </script>
 </body>
 </html>`
@@ -178,6 +302,38 @@ function generateHTML(components: ComponentData[], forPreview = false): string {
   <title>Generated Page</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://unpkg.com/element-plus/dist/index.css" rel="stylesheet">
+  <style>
+    /* 智慧表單容器：支援 field-label 水平排列 */
+    .has-inline-form-components {
+      font-size: 0 !important;
+      line-height: 1.5 !important;
+    }
+    
+    .has-inline-form-components > * {
+      font-size: 14px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+    
+    .has-inline-form-components > span {
+      white-space: nowrap !important;
+    }
+    
+    /* Bootstrap Grid 容器特殊處理 */
+    .col.has-inline-form-components,
+    .row.has-inline-form-components,
+    [class*="col-"].has-inline-form-components {
+      display: block !important;
+    }
+    
+    .col.has-inline-form-components > *,
+    .row.has-inline-form-components > *,
+    [class*="col-"].has-inline-form-components > * {
+      font-size: 14px !important;
+      display: inline-block !important;
+      vertical-align: middle !important;
+    }
+  </style>
 </head>
 <body>
   ${htmlContent}
@@ -185,7 +341,34 @@ function generateHTML(components: ComponentData[], forPreview = false): string {
   <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
   <script>
     const { createApp } = Vue
-    createApp({}).use(ElementPlus).mount('body')
+    const app = createApp({})
+    app.use(ElementPlus)
+    app.mount('body')
+    
+    // Vue 掛載後注入 CSS,確保覆蓋 Element Plus 樣式
+    setTimeout(() => {
+      const style = document.createElement('style')
+      style.textContent = \`
+        .has-inline-form-components > * {
+          display: inline-block !important;
+          vertical-align: middle !important;
+        }
+        
+        .col.has-inline-form-components > *,
+        [class*="col-"].has-inline-form-components > * {
+          display: inline-block !important;
+          vertical-align: middle !important;
+        }
+        
+        .has-inline-form-components [class*="el-input"],
+        .has-inline-form-components [class*="el-select"],
+        .has-inline-form-components [class*="el-input-number"] {
+          display: inline-block !important;
+          vertical-align: middle !important;
+        }
+      \`
+      document.head.appendChild(style)
+    }, 100)
   </script>
 </body>
 </html>`

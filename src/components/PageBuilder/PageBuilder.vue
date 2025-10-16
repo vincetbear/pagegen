@@ -314,6 +314,10 @@ function downloadCode() {
 // 預覽
 function previewPage() {
   showPreviewDialog.value = true
+  // 調試: 輸出預覽 HTML
+  console.log('=== 預覽 HTML ===')
+  console.log(previewHtml.value)
+  console.log('================')
 }
 
 // 側邊欄切換
